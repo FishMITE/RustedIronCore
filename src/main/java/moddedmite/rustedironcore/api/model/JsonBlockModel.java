@@ -197,7 +197,11 @@ public final class JsonBlockModel {
         }
         String path = parentId.getPath();
         if ("block/block".equals(path) || "block".equals(path)) {
-            return new JsonBuiltinParent(JsonDisplayTransforms.blockDefaults(displayTransforms), false, false);
+            return builtinBlockParent(displayTransforms);
+        }
+
+        if ("minecraft".equals(parentId.getNamespace()) && "block/thin_block".equals(path)) {
+            return new JsonBuiltinParent(JsonDisplayTransforms.thinBlockDefaults(displayTransforms), false, false);
         }
 
         if ("builtin".equals(parentId.getNamespace()) && "generated".equals(path)) {

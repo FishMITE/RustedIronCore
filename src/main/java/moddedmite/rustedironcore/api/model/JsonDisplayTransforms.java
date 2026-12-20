@@ -37,13 +37,22 @@ public final class JsonDisplayTransforms {
     }
 
     static JsonDisplayTransforms blockDefaults(JsonDisplayTransforms parent) {
+        return blockDefaults(parent, 0.0F, 0.0F);
+    }
+
+    static JsonDisplayTransforms thinBlockDefaults(JsonDisplayTransforms parent) {
+        // Minecraft 1.21.1 block/thin_block inherits block/block and changes only the hand offsets.
+        return blockDefaults(parent, 2.0F, 4.2F);
+    }
+
+    private static JsonDisplayTransforms blockDefaults(JsonDisplayTransforms parent, float thirdPersonZ, float firstPersonY) {
         Map<JsonModelDisplayContext, JsonDisplayTransform> transforms = new HashMap<>(parent.transforms);
         transforms.putIfAbsent(JsonModelDisplayContext.GUI, JsonDisplayTransform.of(30.0F, 225.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.625F, 0.625F, 0.625F));
         transforms.putIfAbsent(JsonModelDisplayContext.GROUND, JsonDisplayTransform.of(0.0F, 0.0F, 0.0F, 0.0F, 3.0F, 0.0F, 0.25F, 0.25F, 0.25F));
         transforms.putIfAbsent(JsonModelDisplayContext.FIXED, JsonDisplayTransform.of(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.5F, 0.5F, 0.5F));
-        transforms.putIfAbsent(JsonModelDisplayContext.THIRD_PERSON_RIGHT_HAND, JsonDisplayTransform.of(75.0F, 45.0F, 0.0F, 0.0F, 2.5F, 0.0F, 0.375F, 0.375F, 0.375F));
-        transforms.putIfAbsent(JsonModelDisplayContext.FIRST_PERSON_RIGHT_HAND, JsonDisplayTransform.of(0.0F, 45.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.4F, 0.4F, 0.4F));
-        transforms.putIfAbsent(JsonModelDisplayContext.FIRST_PERSON_LEFT_HAND, JsonDisplayTransform.of(0.0F, 225.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.4F, 0.4F, 0.4F));
+        transforms.putIfAbsent(JsonModelDisplayContext.THIRD_PERSON_RIGHT_HAND, JsonDisplayTransform.of(75.0F, 45.0F, 0.0F, 0.0F, 2.5F, thirdPersonZ, 0.375F, 0.375F, 0.375F));
+        transforms.putIfAbsent(JsonModelDisplayContext.FIRST_PERSON_RIGHT_HAND, JsonDisplayTransform.of(0.0F, 45.0F, 0.0F, 0.0F, firstPersonY, 0.0F, 0.4F, 0.4F, 0.4F));
+        transforms.putIfAbsent(JsonModelDisplayContext.FIRST_PERSON_LEFT_HAND, JsonDisplayTransform.of(0.0F, 225.0F, 0.0F, 0.0F, firstPersonY, 0.0F, 0.4F, 0.4F, 0.4F));
         return new JsonDisplayTransforms(transforms);
     }
 

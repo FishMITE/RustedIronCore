@@ -84,15 +84,24 @@ public abstract class EntityRendererMixin {
         TransparencyPipeline.blendFunc(source, destination);
     }
 
-    @WrapOperation(method = "renderWorld(FJ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/RenderGlobal;sortAndRender(Lnet/minecraft/EntityLivingBase;ID)I"))
-    private int renderModelLayers(RenderGlobal renderer, EntityLivingBase camera, int pass, double partialTick, Operation<Integer> original) {
+    @WrapOperation(method = "renderWorld(FJ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/RenderGlobal;sortAndRender(Lnet/minecraft/EntityLivingBase;ID)I", ordinal = 0))
+    private int renderOpaqueModels(RenderGlobal renderer, EntityLivingBase camera, int pass, double partialTick, Operation<Integer> original) {
         int result = original.call(renderer, camera, pass, partialTick);
-        if (pass == 0) TerrainRenderPipeline.renderOpaque(renderer, camera, partialTick);
-        else if (!Minecraft.getMinecraft().gameSettings.isFancyGraphicsEnabled()) {
-            TerrainRenderPipeline.renderTranslucent(renderer, camera, partialTick);
-        } else if (TerrainRenderPipeline.hasGeometry(renderer)) {
-            result = Math.max(1, result);
-        }
+        TerrainRenderPipeline.renderOpaque(renderer, camera, partialTick);
+        return result;
+    }
+
+    @WrapOperation(method = "renderWorld(FJ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/RenderGlobal;sortAndRender(Lnet/minecraft/EntityLivingBase;ID)I", ordinal = 1))
+    private int includeTranslucentModels(RenderGlobal renderer, EntityLivingBase camera, int pass, double partialTick, Operation<Integer> original) {
+        int result = original.call(renderer, camera, pass, partialTick);
+        return TerrainRenderPipeline.hasGeometry(renderer) ? Math.max(1, result) : result;
+    }
+
+    @WrapOperation(method = "renderWorld(FJ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/RenderGlobal;sortAndRender(Lnet/minecraft/EntityLivingBase;ID)I", ordinal = 2))
+    private int renderTranslucentModels(RenderGlobal renderer, EntityLivingBase camera, int pass, double partialTick, Operation<Integer> original) {
+        int result = original.call(renderer, camera, pass, partialTick);
+        // Follow the actual single-pass branch; the graphics setting can be overridden at its caller.
+        TerrainRenderPipeline.renderTranslucent(renderer, camera, partialTick);
         return result;
     }
 
