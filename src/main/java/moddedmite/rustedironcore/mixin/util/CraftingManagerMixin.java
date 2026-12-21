@@ -7,12 +7,12 @@ import moddedmite.rustedironcore.api.event.events.CraftingRecipeRegisterEvent;
 import moddedmite.rustedironcore.api.util.Platform;
 import moddedmite.rustedironcore.internal.Bootstrap;
 import moddedmite.rustedironcore.internal.event.BootstrapEvents;
+import moddedmite.rustedironcore.internal.event.BootstrapRecipes;
 import moddedmite.rustedironcore.internal.event.Hooks;
 import moddedmite.rustedironcore.internal.unsafe.CraftingResultAccess;
 import net.minecraft.*;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -24,15 +24,6 @@ import java.util.List;
 
 @Mixin(CraftingManager.class)
 public abstract class CraftingManagerMixin {
-    @Shadow
-    public abstract ShapedRecipes addRecipe(ItemStack par1ItemStack, boolean include_in_lowest_crafting_difficulty_determination, Object... par2ArrayOfObj);
-
-    @Shadow
-    public abstract ShapelessRecipes addShapelessRecipe(ItemStack par1ItemStack, boolean include_in_lowest_crafting_difficulty_determination, Object... par2ArrayOfObj);
-
-    @Shadow
-    private List recipes;
-
     @WrapOperation(method = "<init>", at = @At(value = "FIELD", target = "Lnet/minecraft/CraftingManager;recipes:Ljava/util/List;", opcode = Opcodes.PUTFIELD))
     private void beginRegistration(CraftingManager manager, List<?> recipes, Operation<Void> original) {
         original.call(manager, recipes);
@@ -40,18 +31,10 @@ public abstract class CraftingManagerMixin {
     }
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Ljava/util/Collections;sort(Ljava/util/List;Ljava/util/Comparator;)V"))
-    private <T> void postRecipes(List<T> list, Comparator<? super T> c, Operation<Void> original) {
-        CraftingRecipeRegisterEvent craftingRecipeRegisterEvent = new CraftingRecipeRegisterEvent(this.recipes);
-        Handlers.Crafting.publish(craftingRecipeRegisterEvent);
-        for (CraftingRecipeRegisterEvent.RecipeArgs shaped : craftingRecipeRegisterEvent.getShaped()) {
-            ShapedRecipes shapedRecipes = this.addRecipe(shaped.result, shaped.include_in_lowest_crafting_difficulty_determination, shaped.inputs);
-            shaped.modifyShapedRecipe(shapedRecipes);
-        }
-        for (CraftingRecipeRegisterEvent.RecipeArgs shapeless : craftingRecipeRegisterEvent.getShapeless()) {
-            ShapelessRecipes shapelessRecipes = this.addShapelessRecipe(shapeless.result, shapeless.include_in_lowest_crafting_difficulty_determination, shapeless.inputs);
-            shapeless.modifyShapelessRecipe(shapelessRecipes);
-        }
-
+    private void postRecipes(List<IRecipe> list, Comparator<? super IRecipe> c, Operation<Void> original) {
+        CraftingRecipeRegisterEvent event = new CraftingRecipeRegisterEvent(list);
+        BootstrapRecipes.trackRemovals(list, () -> Handlers.Crafting.publish(event));
+        BootstrapRecipes.addRicRecipes((CraftingManager) (Object) this, event);
         original.call(list, c);
     }
 
