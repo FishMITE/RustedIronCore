@@ -4,7 +4,9 @@
 
 RustedIronCore (RIC) is a shared API library for Minecraft **1.6.4-MITE** mods running on **FishModLoader (FML)**. It provides gameplay hooks, registration helpers, networking, resource loading, and rendering APIs, including selected features adapted from modern Minecraft.
 
-The examples below target the **1.6.2 API** and **Java 17**. This checkout builds against FML 3.4.2. Install a compatible RIC JAR alongside the mods that use it; multiplayer clients and servers need compatible builds for shared features.
+The examples below target the **1.6.2 API** and **Java 17**. Standalone builds use FML 3.4.2 by default. Install a compatible RIC JAR alongside the mods that use it; multiplayer clients and servers need compatible builds for shared features.
+
+To test against FishLoader 4, run `bash gradlew shadowJar` in a sibling `FishLoader` or `FishModLoader` checkout, then run `bash gradlew build` in RIC. You can also specify a JAR with `-PlocalFmlJar=/path/to/FishLoader-4.0.0-all.jar`. Use JDK 21 to run Gradle 8.5 and install JDK 25 for compilation and tests. RIC still emits Java 17 bytecode. FishLoader 4 requires Java 25 at runtime.
 
 **Work in progress:** RustedEnergy (RE) is still under development. Its APIs and behavior may change.
 

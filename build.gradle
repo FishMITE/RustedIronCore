@@ -7,6 +7,20 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
+// Use the local FML 4 checkout for compatibility work, leaving standalone builds on FML 3.
+def localFmlPath = findProperty("localFmlJar")
+if (localFmlPath == null) {
+    def checkout = ["../FishLoader", "../FishModLoader"].find { file("${it}/build.gradle").isFile() }
+    if (checkout) localFmlPath = "${checkout}/build/libs/FishLoader-4.0.0-all.jar"
+}
+if (localFmlPath != null) {
+    if (!file(localFmlPath).isFile()) {
+        throw new GradleException("Missing ${localFmlPath}. Run FishLoader's shadowJar or set -PlocalFmlJar=<path>.")
+    }
+    // Read Java 25 classes from FML while retaining RIC's Java 17 output.
+    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
 def useLocalizedArchiveName = Locale.default.country.equalsIgnoreCase("CN")
 
 base {
@@ -68,8 +82,9 @@ dependencies {
     implementation "org.mozilla:rhino:1.8.1"
     modelRuntimeBundle "org.mozilla:rhino:1.8.1"
 
-    fml "com.github.MinecraftIsTooEasy:FishModLoader:3.4.2"
-    implementation "com.github.MinecraftIsTooEasy:FishModLoader:3.4.2"
+    def loader = localFmlPath != null ? files(localFmlPath) : "com.github.MinecraftIsTooEasy:FishModLoader:3.4.2"
+    fml loader
+    implementation loader
 
     // Compile needed
     implementation "com.github.MinecraftIsTooEasy:PinIn-Lib:1.6.0"

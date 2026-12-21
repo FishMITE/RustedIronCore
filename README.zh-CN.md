@@ -4,7 +4,9 @@
 
 RustedIronCore（RIC）是面向 **Minecraft 1.6.4-MITE / FishModLoader** 的公共 API 库，提供玩法钩子、注册、网络、资源加载、渲染，以及适配到 MITE 的部分现代 Minecraft 能力。
 
-示例面向 **1.6.2 API / Java 17**，当前使用 FML 3.4.2 构建。兼容 RIC JAR 与依赖模组一同安装，多人公共功能要求两端兼容构建。
+示例面向 **1.6.2 API / Java 17**，独立构建默认使用 FML 3.4.2。兼容 RIC JAR 与依赖模组一同安装，多人公共功能要求两端兼容构建。
+
+与 FishLoader 4 联调时，先在同级的 `FishLoader` 或 `FishModLoader` 目录运行 `bash gradlew shadowJar`，再回到 RIC 运行 `bash gradlew build`。也可以通过 `-PlocalFmlJar=/path/to/FishLoader-4.0.0-all.jar` 指定本地包。可用 JDK 21 运行 Gradle 8.5，另需安装 JDK 25 供编译和测试使用。RIC 仍生成 Java 17 字节码，运行 FishLoader 4 需要 Java 25。
 
 **RE 能量仍为 WIP，接口和行为可能调整。**
 
