@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "${name}",
   "depends": {
-    "fishloader": ">=4.0.1",
+    "fishloader": ">=4.0.2",
     "minecraft": "1.6.4-mite",
     "mite": "${mite}",
     "java": ">=25"
@@ -23,10 +23,12 @@
     "issues": "https://github.com/MinecraftIsTooEasy/RustedIronCore/issues"
   },
   "entrypoints": {
+    "languageReload": ["net.xiaoyu233.fml.reload.event.LanguageResourceReloadEvent::post"],
     "registry": [
       "huix.glacier.init.RegistryInit"
     ],
     "preLaunch": [
+      "moddedmite.rustedironcore.internal.LegacyApiBootstrap",
       "huix.glacier.api.registry.RegistrySyncEarlyInitializer"
     ],
     "main": [
@@ -34,6 +36,7 @@
     ]
   },
   "mixins": [
+    "ric-legacy.mixins.json",
     "rustedironcore.mixins.json",
     "glacier.mixins.json"
   ],

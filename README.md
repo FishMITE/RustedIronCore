@@ -4,7 +4,9 @@
 
 RustedIronCore (RIC) is a shared API library for Minecraft **1.6.4-MITE** mods running on **FishModLoader (FML)**. It provides gameplay hooks, registration helpers, networking, resource loading, and rendering APIs, including selected features adapted from modern Minecraft.
 
-This branch targets **MITE R196 only, FishLoader 4.0.1 and Java 25**. Run `./gradlew build` with JDK 25. Fish Loom 1.0.4 resolves the loader and R196 intermediary mappings automatically.
+This branch targets **MITE R196 only, FishLoader 4.0.2 and Java 25**. Run `./gradlew build` with JDK 25. Fish Loom 1.0.4 resolves the loader and R196 intermediary mappings automatically.
+
+RIC 1.7.0 provides the game content and event APIs previously bundled in FishLoader. Imports under `net.xiaoyu233.fml.api` and `net.xiaoyu233.fml.reload.event` stay the same. Mods using these packages must add RIC at compile time and declare it in `fish.mod.json`.
 
 For a local plugin build, run `./gradlew publishAllPublicationsToTestRepository` in the sibling `fish-loom` checkout first. Set `-PfishLoomRepo=<path>` to use another plugin repository.
 
@@ -42,7 +44,7 @@ repositories {
 }
 
 dependencies {
-    modImplementation "org.moddedmite:rusted-iron-core:1.6.2.1"
+    modImplementation "org.moddedmite:rusted-iron-core:1.7.0"
 }
 ```
 
@@ -51,7 +53,7 @@ Merge this dependency into your mod's `fish.mod.json`:
 ```json
 {
   "depends": {
-    "rusted_iron_core": ">=1.6.2.1"
+    "rusted_iron_core": ">=1.7.0"
   }
 }
 ```
