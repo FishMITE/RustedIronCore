@@ -4,9 +4,9 @@
 
 RustedIronCore（RIC）是面向 **Minecraft 1.6.4-MITE / FishModLoader** 的公共 API 库，提供玩法钩子、注册、网络、资源加载、渲染，以及适配到 MITE 的部分现代 Minecraft 能力。
 
-示例面向 **1.6.2 API / Java 17**，独立构建默认使用 FML 3.4.2。兼容 RIC JAR 与依赖模组一同安装，多人公共功能要求两端兼容构建。
+本分支仅支持 **MITE R196**，使用 **FishLoader 4.0.1 和 Java 25**。请使用 JDK 25 运行 `./gradlew build`。Fish Loom 1.0.4 会自动解析加载器和 R196 intermediary 映射。
 
-与 FishLoader 4 联调时，先在同级的 `FishLoader` 或 `FishModLoader` 目录运行 `bash gradlew shadowJar`，再回到 RIC 运行 `bash gradlew build`。也可以通过 `-PlocalFmlJar=/path/to/FishLoader-4.0.0-all.jar` 指定本地包。可用 JDK 21 运行 Gradle 8.5，另需安装 JDK 25 供编译和测试使用。RIC 仍生成 Java 17 字节码，运行 FishLoader 4 需要 Java 25。
+使用本地插件时，先在同级 `fish-loom` 目录执行 `./gradlew publishAllPublicationsToTestRepository`。也可以通过 `-PfishLoomRepo=<路径>` 指定其他插件仓库。
 
 **RE 能量仍为 WIP，接口和行为可能调整。**
 
@@ -29,26 +29,27 @@ RustedIronCore（RIC）是面向 **Minecraft 1.6.4-MITE / FishModLoader** 的公
 
 ## 接入依赖
 
-在已有 FML Loom 项目的 `build.gradle` 添加仓库和依赖：
+先在本项目执行 `./gradlew publishToMavenLocal`，再在已有 Fish Loom 项目的 `build.gradle` 添加仓库和依赖：
 
 ```groovy
 repositories {
+    mavenLocal()
     maven {
         url = uri("https://maven.limingzxc.top/repository/maven-public/")
     }
 }
 
 dependencies {
-    implementation "org.moddedmite:rusted-iron-core:1.6.2"
+    modImplementation "org.moddedmite:rusted-iron-core:1.6.2.1"
 }
 ```
 
-把依赖合并到已有 `fml.mod.json`，不要覆盖其他内容：
+把依赖合并到已有 `fish.mod.json`，不要覆盖其他内容：
 
 ```json
 {
   "depends": {
-    "rusted_iron_core": ">=1.6.2"
+    "rusted_iron_core": ">=1.6.2.1"
   }
 }
 ```
@@ -119,6 +120,6 @@ public final class ExampleClientModels {
 
 ## 构建与许可
 
-Windows 使用 Java 17 执行 `gradlew.bat build`，产物在 `build/libs/`。`gradlew.bat publishToMavenLocal` 供本地依赖使用。
+Windows 使用 Java 25 执行 `gradlew.bat build`，产物在 `build/libs/`。`gradlew.bat publishToMavenLocal` 供本地依赖使用。
 
 RIC 采用 [MIT 许可](LICENSE)，模型运行时第三方说明见 [THIRD-PARTY.md](src/main/resources/assets/ric/runtime/THIRD-PARTY.md)，许可正文位于 `META-INF/licenses/`。

@@ -1,25 +1,11 @@
 plugins {
-    id 'fml-loom' version '0.1'
+    id 'fish-loom' version "${loom_version}"
     id 'java-library'
     id 'maven-publish'
 }
 
 version = project.mod_version
 group = project.maven_group
-
-// Use the local FML 4 checkout for compatibility work, leaving standalone builds on FML 3.
-def localFmlPath = findProperty("localFmlJar")
-if (localFmlPath == null) {
-    def checkout = ["../FishLoader", "../FishModLoader"].find { file("${it}/build.gradle").isFile() }
-    if (checkout) localFmlPath = "${checkout}/build/libs/FishLoader-4.0.0-all.jar"
-}
-if (localFmlPath != null) {
-    if (!file(localFmlPath).isFile()) {
-        throw new GradleException("Missing ${localFmlPath}. Run FishLoader's shadowJar or set -PlocalFmlJar=<path>.")
-    }
-    // Read Java 25 classes from FML while retaining RIC's Java 17 output.
-    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
-}
 
 def useLocalizedArchiveName = Locale.default.country.equalsIgnoreCase("CN")
 
@@ -32,11 +18,12 @@ base {
 }
 
 repositories {
-    // Add repositories to retrieve artifacts from in here.
-    // Only declare repositories required by this project because Loom provides
-    // the repositories needed for Minecraft and its libraries automatically.
-    // See https://docs.gradle.org/current/userguide/declaring_repositories.html
-    // for more information about repository declarations.
+    maven {
+        url = "https://libraries.minecraft.net/"
+        content {
+            includeGroup "com.mojang"
+        }
+    }
     maven {
         name = "Spongepowered"
         url = "https://repo.spongepowered.org/repository/maven-public/"
@@ -48,7 +35,6 @@ repositories {
 }
 
 configurations {
-    fml
     brigadierBundle {
         canBeConsumed = false
         canBeResolved = true
@@ -59,20 +45,11 @@ configurations {
     }
 }
 
-configurations.matching { it.name in ["apiElements", "runtimeElements"] }.configureEach {
-    attributes {
-        //noinspection GroovyAssignabilityCheck
-        attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 17)
-    }
-}
-
 dependencies {
-    // Dependency versions are maintained in gradle.properties or alongside project-specific declarations below.
-    // Use implementation for required mods, compileOnly for optional integrations,
-    // and localRuntime for mods needed only in the development environment.
-
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    minecraft "org.moddedmite:minecraft:${project.minecraft_version}"
+    // Keep the flat R196 names used by RIC's public API and Mixin descriptors.
+    mappings "org.moddedmite:intermediary:${project.minecraft_version}:v2"
+    fishloader "org.moddedmite:fishloader:${project.loader_version}"
 
     // Minecraft 1.21.1 uses Brigadier 1.3.10; MITE 1.6.4 does not provide it.
     implementation "com.mojang:brigadier:1.3.10"
@@ -82,49 +59,11 @@ dependencies {
     implementation "org.mozilla:rhino:1.8.1"
     modelRuntimeBundle "org.mozilla:rhino:1.8.1"
 
-    def loader = localFmlPath != null ? files(localFmlPath) : "com.github.MinecraftIsTooEasy:FishModLoader:3.4.2"
-    fml loader
-    implementation loader
-
     // Compile needed
     implementation "com.github.MinecraftIsTooEasy:PinIn-Lib:1.6.0"
 
-    localRuntime "com.github.MinecraftIsTooEasy:FastUtil:8.5.12"
-    localRuntime "com.google.code.gson:gson:2.11.0"
-    localRuntime("com.github.MinecraftIsTooEasy:EMI:1.1.25") { transitive = false }
-    localRuntime "com.github.MinecraftIsTooEasy:ModMenu:10.1.1"
-    localRuntime "org.moddedmite:modern-mite:3.8.3"
-
     if (file('src/test/java').isDirectory() && project.hasProperty('fontCompatibilityMod')) {
         testRuntimeOnly("com.github.MinecraftIsTooEasy:Conditional-Mixin:0.6.4") { transitive = false }
-    }
-}
-
-def fmlResolvedFile = configurations.fml.singleFile
-
-loom {
-    accessWidenerPath = file("src/main/resources/rustedironcore.accesswidener")
-    mergedMinecraftJar()
-    setFML(fmlResolvedFile)
-    dependencies.add("mappings", fmlMCPMappings())
-    mods {
-        "rusted_iron_core" {
-            sourceSet sourceSets.main
-//            sourceSet sourceSets.client
-//            sourceSet sourceSets.server
-//            For modules in the 'src' directory, only the main source set is required by default.
-        }
-    }
-    runs {
-        client {
-            String name = project.username
-            String width = project.screen_width
-            String height = project.screen_height
-            programArgs "--userProperties", "{}", "--username", name, "--session", "a.a.a.a", "--width", width, "--height", height
-        }
-//        server {
-//            programArgs "--", ""
-//        }
     }
 }
 
@@ -132,16 +71,17 @@ processResources {
     inputs.properties(
             version: project.version,
             id: project.mod_id,
-            name: project.mod_name
+            name: project.mod_name,
+            mite: fishLoom.gameVersion.get().release().toString()
     )
 
-    filesMatching("fml.mod.json") {
+    filesMatching("fish.mod.json") {
         expand(inputs.properties)
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 17
+    options.release = 25
 }
 
 tasks.withType(Javadoc).configureEach {
@@ -156,12 +96,26 @@ java {
     // Remove this line only when source artifacts should not be generated.
     withSourcesJar()
 
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
 
 // Optional local checks: ignored test sources are not required by build/check.
 if (file('src/test/java').isDirectory()) {
+    // Local probes use main methods, so Gradle's JUnit discovery finds no tests.
+    tasks.named('test') { failOnNoDiscoveredTests = false }
+    ['energy.RustedEnergyTest', 'multiblock.MultiblockTest'].each { probe ->
+        def entry = "moddedmite.rustedironcore.api.${probe}"
+        if (file("src/test/java/${entry.replace('.', '/')}.java").exists()) {
+            def runProbe = tasks.register("run${probe.tokenize('.').last()}", JavaExec) {
+                dependsOn testClasses
+                classpath = sourceSets.test.runtimeClasspath
+                mainClass = entry
+                enableAssertions = true
+            }
+            tasks.named('check') { dependsOn runProbe }
+        }
+    }
+
     tasks.register('testBootstrapEventBus', JavaExec) {
         dependsOn testClasses
         workingDir = layout.buildDirectory.get().asFile
@@ -185,7 +139,7 @@ if (file('src/test/java').isDirectory()) {
         systemProperty 'fabric.development', 'true'
         systemProperty 'fabric.classPathGroups', sourceSets.main.output.files.collect { it.absolutePath }.join(File.pathSeparator)
         def minecraftJar = project.findProperty('fontProbeMinecraft')
-                ?: new File(gradle.gradleUserHomeDir, "caches/fml-loom/${project.minecraft_version}/minecraft-merged.jar")
+                ?: sourceSets.main.compileClasspath.files.find { it.name.startsWith('minecraft-merged-') }
         systemProperty 'minecraft.path', file(minecraftJar).absolutePath
         systemProperty 'ric.fontProbe.expectBgs', project.hasProperty('fontCompatibilityMod').toString()
     }

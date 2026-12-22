@@ -17,7 +17,7 @@ import net.minecraft.FontRenderer;
 import net.minecraft.RenderItem;
 import net.minecraft.ScaledResolution;
 import net.minecraft.TextureManager;
-import org.lwjgl.input.Mouse;
+import org.lwjglx.input.Mouse;
 import org.lwjgl.opengl.GL11;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;

@@ -15,7 +15,7 @@ import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
-import org.lwjgl.opengl.GLContext;
+import org.lwjgl.opengl.GL;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -60,13 +60,13 @@ public final class TransparencyPipeline {
     }
 
     static void beginFrame(int width, int height, Function<String, String> shaders) {
-        if (!GLContext.getCapabilities().OpenGL32)
+        if (!GL.getCapabilities().OpenGL32)
             throw new IllegalStateException("Fabulous transparency requires OpenGL 3.2 / GLSL 150");
         if (active) composite();
         destination = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         originalRead = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
         COLOR_MASK.clear();
-        GL11.glGetBoolean(GL11.GL_COLOR_WRITEMASK, COLOR_MASK);
+        GL11.glGetBooleanv(GL11.GL_COLOR_WRITEMASK, COLOR_MASK);
         for (int i = 0; i < 4; i++) OUTPUT_MASK[i] = COLOR_MASK.get(i) != 0;
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         int oldActive = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
@@ -244,7 +244,7 @@ public final class TransparencyPipeline {
             }
             FloatBuffer projection = BufferUtils.createFloatBuffer(16);
             projection.put(new float[]{2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, -1, -1, 0, 1}).flip();
-            GL20.glUniformMatrix4(GL20.glGetUniformLocation(program, "ProjMat"), false, projection);
+            GL20.glUniformMatrix4fv(GL20.glGetUniformLocation(program, "ProjMat"), false, projection);
             GL20.glUniform2f(GL20.glGetUniformLocation(program, "OutSize"), 1, 1);
             int blit = compile(GL20.GL_FRAGMENT_SHADER, "blit.fsh", shaders);
             try {
@@ -257,7 +257,7 @@ public final class TransparencyPipeline {
                     throw new IllegalStateException(GL20.glGetProgramInfoLog(blitProgram, 32768));
                 GL20.glUseProgram(blitProgram);
                 projection.rewind();
-                GL20.glUniformMatrix4(
+                GL20.glUniformMatrix4fv(
                         GL20.glGetUniformLocation(blitProgram, "ProjMat"), false, projection);
                 GL20.glUniform2f(GL20.glGetUniformLocation(blitProgram, "OutSize"), 1, 1);
                 GL20.glUniform1i(GL20.glGetUniformLocation(blitProgram, "DiffuseSampler"), 0);

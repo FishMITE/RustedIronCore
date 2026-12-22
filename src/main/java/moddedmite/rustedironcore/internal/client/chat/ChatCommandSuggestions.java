@@ -13,13 +13,17 @@ import net.minecraft.GuiChat;
 import net.minecraft.GuiTextField;
 import net.minecraft.MathHelper;
 import net.minecraft.Minecraft;
-import org.lwjgl.input.Keyboard;
+import org.lwjglx.input.Keyboard;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public final class ChatCommandSuggestions {
+    // FishLoader's SDL keyboard reports the original R196 key codes.
+    private static final int KEY_ESCAPE = 1, KEY_TAB = 15, KEY_LSHIFT = 42, KEY_RSHIFT = 54;
+    private static final int KEY_UP = 200, KEY_DOWN = 208;
+
 
     private static final int FILL_COLOR = 0xD0000000;
     private static final int SUGGESTION_LINE_LIMIT = 10;
@@ -149,39 +153,39 @@ public final class ChatCommandSuggestions {
 
     public boolean keyPressed(int keyCode) {
         if (this.requestPending) {
-            if (keyCode == Keyboard.KEY_TAB) this.tabRequested = true;
-            if (keyCode == Keyboard.KEY_ESCAPE) this.hide();
-            return keyCode == Keyboard.KEY_TAB || keyCode == Keyboard.KEY_UP
-                    || keyCode == Keyboard.KEY_DOWN || keyCode == Keyboard.KEY_ESCAPE;
+            if (keyCode == KEY_TAB) this.tabRequested = true;
+            if (keyCode == KEY_ESCAPE) this.hide();
+            return keyCode == KEY_TAB || keyCode == KEY_UP
+                    || keyCode == KEY_DOWN || keyCode == KEY_ESCAPE;
         }
 
         if (this.isVisible()) {
-            if (keyCode == Keyboard.KEY_UP) {
+            if (keyCode == KEY_UP) {
                 this.cycle(-1);
                 this.tabCycles = false;
                 return true;
             }
-            if (keyCode == Keyboard.KEY_DOWN) {
+            if (keyCode == KEY_DOWN) {
                 this.cycle(1);
                 this.tabCycles = false;
                 return true;
             }
-            if (keyCode == Keyboard.KEY_TAB) {
+            if (keyCode == KEY_TAB) {
                 if (this.tabCycles) {
-                    this.cycle(Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)
-                            || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT) ? -1 : 1);
+                    this.cycle(Keyboard.isKeyDown(KEY_LSHIFT)
+                            || Keyboard.isKeyDown(KEY_RSHIFT) ? -1 : 1);
                 }
                 this.useSuggestion();
                 return true;
             }
-            if (keyCode == Keyboard.KEY_ESCAPE) {
+            if (keyCode == KEY_ESCAPE) {
                 this.hide();
                 return true;
             }
             return false;
         }
 
-        if (keyCode != Keyboard.KEY_TAB) return false;
+        if (keyCode != KEY_TAB) return false;
         this.tabRequested = true;
         if (!this.suggestions.isEmpty()) {
             this.popupVisible = true;

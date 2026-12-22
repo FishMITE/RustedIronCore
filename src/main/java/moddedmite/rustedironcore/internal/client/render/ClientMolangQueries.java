@@ -24,7 +24,7 @@ public final class ClientMolangQueries {
     public static void update(float partialTick) {
         Entity view = Minecraft.getMinecraft().renderViewEntity;
         DoubleBuffer buffer = BufferUtils.createDoubleBuffer(16);
-        GL11.glGetDouble(GL11.GL_MODELVIEW_MATRIX, buffer);
+        GL11.glGetDoublev(GL11.GL_MODELVIEW_MATRIX, buffer);
         double[] values = new double[16];
         buffer.get(values);
         Vector3 offset =

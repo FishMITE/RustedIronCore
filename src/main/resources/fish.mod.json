@@ -4,7 +4,10 @@
   "version": "${version}",
   "name": "${name}",
   "depends": {
-    "fishmodloader": ">=3.0.0"
+    "fishloader": ">=4.0.1",
+    "minecraft": "1.6.4-mite",
+    "mite": "${mite}",
+    "java": ">=25"
   },
   "environment": "*",
   "description": "An api mod for 1.6.4-MITE, merged glacier mod",

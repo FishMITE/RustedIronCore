@@ -4,9 +4,9 @@
 
 RustedIronCore (RIC) is a shared API library for Minecraft **1.6.4-MITE** mods running on **FishModLoader (FML)**. It provides gameplay hooks, registration helpers, networking, resource loading, and rendering APIs, including selected features adapted from modern Minecraft.
 
-The examples below target the **1.6.2 API** and **Java 17**. Standalone builds use FML 3.4.2 by default. Install a compatible RIC JAR alongside the mods that use it; multiplayer clients and servers need compatible builds for shared features.
+This branch targets **MITE R196 only, FishLoader 4.0.1 and Java 25**. Run `./gradlew build` with JDK 25. Fish Loom 1.0.4 resolves the loader and R196 intermediary mappings automatically.
 
-To test against FishLoader 4, run `bash gradlew shadowJar` in a sibling `FishLoader` or `FishModLoader` checkout, then run `bash gradlew build` in RIC. You can also specify a JAR with `-PlocalFmlJar=/path/to/FishLoader-4.0.0-all.jar`. Use JDK 21 to run Gradle 8.5 and install JDK 25 for compilation and tests. RIC still emits Java 17 bytecode. FishLoader 4 requires Java 25 at runtime.
+For a local plugin build, run `./gradlew publishAllPublicationsToTestRepository` in the sibling `fish-loom` checkout first. Set `-PfishLoomRepo=<path>` to use another plugin repository.
 
 **Work in progress:** RustedEnergy (RE) is still under development. Its APIs and behavior may change.
 
@@ -31,26 +31,27 @@ See the [documentation index](docs/en/README.md) for detailed guides and the [ch
 
 ## Add RIC to your mod
 
-In an existing FML Loom project, add the repository and dependency to `build.gradle`:
+Run `./gradlew publishToMavenLocal` in this checkout first. In a Fish Loom project, add the repository and dependency to `build.gradle`:
 
 ```groovy
 repositories {
+    mavenLocal()
     maven {
         url = uri("https://maven.limingzxc.top/repository/maven-public/")
     }
 }
 
 dependencies {
-    implementation "org.moddedmite:rusted-iron-core:1.6.2"
+    modImplementation "org.moddedmite:rusted-iron-core:1.6.2.1"
 }
 ```
 
-Merge this dependency into your mod's `fml.mod.json`:
+Merge this dependency into your mod's `fish.mod.json`:
 
 ```json
 {
   "depends": {
-    "rusted_iron_core": ">=1.6.2"
+    "rusted_iron_core": ">=1.6.2.1"
   }
 }
 ```
@@ -121,7 +122,7 @@ Place the model at `assets/example/models/item/device.json` and its textures und
 
 ## Build
 
-On Windows, run `gradlew.bat build` with Java 17. Build artifacts are written to `build/libs/`. Use `gradlew.bat publishToMavenLocal` to make a local development build available to dependent projects.
+On Windows, run `gradlew.bat build` with Java 25. Build artifacts are written to `build/libs/`. Use `gradlew.bat publishToMavenLocal` to make a local development build available to dependent projects.
 
 ## License
 

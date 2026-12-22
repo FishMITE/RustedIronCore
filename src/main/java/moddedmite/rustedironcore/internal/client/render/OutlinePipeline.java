@@ -4,7 +4,7 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
-import org.lwjgl.opengl.GLContext;
+import org.lwjgl.opengl.GL;
 
 import java.nio.IntBuffer;
 import java.util.function.Function;
@@ -50,10 +50,10 @@ public final class OutlinePipeline {
 
     public static void capture(int rgb, Runnable geometry) {
         if (capturing) return;
-        if (!GLContext.getCapabilities().OpenGL32)
+        if (!GL.getCapabilities().OpenGL32)
             throw new IllegalStateException("Glowing model outlines require OpenGL 3.2");
         IntBuffer viewport = BufferUtils.createIntBuffer(16);
-        GL11.glGetInteger(GL11.GL_VIEWPORT, viewport);
+        GL11.glGetIntegerv(GL11.GL_VIEWPORT, viewport);
         int width = viewport.get(2), height = viewport.get(3);
         try (RenderTargetState ignored = new RenderTargetState()) {
             if (silhouette == null || silhouette.width != width || silhouette.height != height) {
