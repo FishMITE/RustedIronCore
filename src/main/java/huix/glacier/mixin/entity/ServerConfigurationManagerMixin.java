@@ -4,6 +4,7 @@ import huix.glacier.api.registry.sync.RegistryRemapperAccess;
 import huix.glacier.api.registry.sync.ServerRegistryRemapper;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.*;
 import net.minecraft.server.MinecraftServer;
 import net.xiaoyu233.fml.FishModLoader;

@@ -9,7 +9,7 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL20;
-import org.lwjgl.opengl.GL;
+import org.lwjgl.opengl.GLContext;
 
 import java.nio.DoubleBuffer;
 import java.util.ArrayList;
@@ -28,7 +28,7 @@ public final class BlockbenchParticleRenderer {
     public static void render(
             List<ParticleMesh> meshes, double cameraX, double cameraY, double cameraZ) {
         if (meshes.isEmpty()) return;
-        if (!GL.getCapabilities().OpenGL32)
+        if (!GLContext.getCapabilities().OpenGL32)
             throw new IllegalStateException("Blockbench particle rendering requires OpenGL 3.2");
         try (RenderTargetState ignored = new RenderTargetState()) {
             if (program == 0) createProgram();
@@ -89,9 +89,9 @@ public final class BlockbenchParticleRenderer {
     private static List<ParticleMesh> sorted(List<ParticleMesh> meshes) {
         DoubleBuffer buffer = BufferUtils.createDoubleBuffer(16);
         double[] view = new double[16], projection = new double[16];
-        GL11.glGetDoublev(GL11.GL_MODELVIEW_MATRIX, buffer);
+        GL11.glGetDouble(GL11.GL_MODELVIEW_MATRIX, buffer);
         buffer.get(view).clear();
-        GL11.glGetDoublev(GL11.GL_PROJECTION_MATRIX, buffer);
+        GL11.glGetDouble(GL11.GL_PROJECTION_MATRIX, buffer);
         buffer.get(projection);
         Map<ParticleMesh, Double> depths = new IdentityHashMap<>();
         for (ParticleMesh mesh : meshes) {

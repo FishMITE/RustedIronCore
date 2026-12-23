@@ -48,9 +48,9 @@ public final class DisplayShadowRenderer {
             // VIEW_OFFSET_Z_LAYERING scales the complete view-space position, including
             // translation.
             DoubleBuffer view = BufferUtils.createDoubleBuffer(16);
-            GL11.glGetDoublev(GL11.GL_MODELVIEW_MATRIX, view);
+            GL11.glGetDouble(GL11.GL_MODELVIEW_MATRIX, view);
             for (int i = 0; i < 16; i++) if (i % 4 < 3) view.put(i, view.get(i) * 0.99975586);
-            GL11.glLoadMatrixd(view);
+            GL11.glLoadMatrix(view);
             Minecraft.getMinecraft().getTextureManager().bindTexture(SHADOW);
             GL11.glEnable(GL11.GL_BLEND);
             GL14.glBlendFuncSeparate(

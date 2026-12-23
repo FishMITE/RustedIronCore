@@ -1,26 +1,15 @@
 pluginManagement {
     repositories {
-        def localLoom = providers.gradleProperty('fishLoomRepo').getOrElse('../fish-loom/build/test-maven')
-        if (providers.gradleProperty('fishLoomRepo').isPresent() || file(localLoom).isDirectory()) {
-            maven {
-                url = uri(localLoom)
-                content {
-                    includeModule 'fish-loom', 'fish-loom.gradle.plugin'
-                    includeModule 'org.moddedmite', 'fish-loom'
-                }
-            }
+        mavenLocal()
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
         }
         maven {
+            name = 'ModdedMITE'
             url = 'https://maven.limingzxc.top/repository/maven-public/'
-            content {
-                includeModule 'fish-loom', 'fish-loom.gradle.plugin'
-                includeModule 'org.moddedmite', 'fish-loom'
-            }
         }
-        maven { url = 'https://maven.fabricmc.net/' }
         mavenCentral()
         gradlePluginPortal()
     }
 }
-
-rootProject.name = 'RustedIronCore'

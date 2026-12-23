@@ -76,7 +76,7 @@ final class PostPass implements AutoCloseable {
         GL20.glUniform4f(GL20.glGetUniformLocation(program, "ColorModulate"), 1, 1, 1, 1);
         FloatBuffer projection = BufferUtils.createFloatBuffer(16);
         projection.put(new float[]{2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, -1, -1, 0, 1}).flip();
-        GL20.glUniformMatrix4fv(GL20.glGetUniformLocation(program, "ProjMat"), false, projection);
+        GL20.glUniformMatrix4(GL20.glGetUniformLocation(program, "ProjMat"), false, projection);
         GL30.glBindVertexArray(vertexArray);
         GL11.glDrawArrays(GL11.GL_TRIANGLES, 0, 6);
     }

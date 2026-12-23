@@ -9,7 +9,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL20;
-import org.lwjgl.opengl.GL;
+import org.lwjgl.opengl.GLContext;
 
 import java.nio.FloatBuffer;
 import java.util.function.Function;
@@ -65,7 +65,7 @@ public final class GlintPipeline {
             Function<String, String> shaders,
             Runnable geometry) {
         if (rendering || OutlinePipeline.isCapturing()) return;
-        if (!GL.getCapabilities().OpenGL32)
+        if (!GLContext.getCapabilities().OpenGL32)
             throw new IllegalStateException("Modern glint rendering requires OpenGL 3.2");
         try (RenderTargetState ignored = new RenderTargetState()) {
             if (program == 0) createProgram(shaders);
@@ -90,7 +90,7 @@ public final class GlintPipeline {
             FloatBuffer matrix = BufferUtils.createFloatBuffer(16);
             matrix.put(new float[]{cos, sin, 0, 0, -sin, cos, 0, 0, 0, 0, scale, 0, -x, y, 0, 1})
                     .flip();
-            GL20.glUniformMatrix4fv(GL20.glGetUniformLocation(program, "TextureMat"), false, matrix);
+            GL20.glUniformMatrix4(GL20.glGetUniformLocation(program, "TextureMat"), false, matrix);
             GL11.glEnable(GL11.GL_DEPTH_TEST);
             GL11.glDepthFunc(GL11.GL_EQUAL);
             GL11.glDepthMask(false);

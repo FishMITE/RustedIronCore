@@ -311,7 +311,7 @@ public final class BlockbenchModelRenderer {
         BlockbenchGeometryContext geometryContext = BlockbenchGeometryContext.DEFAULT;
         if (node.type().equals("billboard")) {
             DoubleBuffer view = BufferUtils.createDoubleBuffer(16);
-            GL11.glGetDoublev(GL11.GL_MODELVIEW_MATRIX, view);
+            GL11.glGetDouble(GL11.GL_MODELVIEW_MATRIX, view);
             double[] values = new double[16];
             view.get(values);
             Matrix4 camera = Matrix4.of(values).inverse();
@@ -357,6 +357,6 @@ public final class BlockbenchModelRenderer {
                                         Vector3.ONE)
                                 .values())
                 .flip();
-        GL11.glMultMatrixd(matrix);
+        GL11.glMultMatrix(matrix);
     }
 }

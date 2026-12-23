@@ -6,10 +6,14 @@ import moddedmite.rustedironcore.internal.multiblock.MultiblockTrackerImpl;
 import net.minecraft.Chunk;
 import net.minecraft.World;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(World.class)
 public abstract class WorldMixin {
+
+    @Shadow
+    public boolean isRemote;
 
     @WrapOperation(
             method = "setBlock(IIIIII)Z",
@@ -26,7 +30,7 @@ public abstract class WorldMixin {
             Operation<Boolean> original
     ) {
         World self = (World) (Object) this;
-        boolean shouldTrack = !self.isRemote && MultiblockTrackerImpl.hasTracked(self);
+        boolean shouldTrack = !this.isRemote && MultiblockTrackerImpl.hasTracked(self);
         int oldMeta = shouldTrack ? chunk.getBlockMetadata(localX, y, localZ) : -1;
         boolean changed = original.call(chunk, localX, y, localZ, newBlockId, newMeta, oldBlockId);
         if (changed && shouldTrack) {
@@ -50,7 +54,7 @@ public abstract class WorldMixin {
             Operation<Boolean> original
     ) {
         World self = (World) (Object) this;
-        boolean shouldTrack = !self.isRemote && MultiblockTrackerImpl.hasTracked(self);
+        boolean shouldTrack = !this.isRemote && MultiblockTrackerImpl.hasTracked(self);
         int oldMeta = shouldTrack ? chunk.getBlockMetadata(localX, y, localZ) : -1;
         boolean changed = original.call(chunk, localX, y, localZ, newMeta);
         if (changed && shouldTrack) {

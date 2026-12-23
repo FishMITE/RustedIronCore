@@ -66,7 +66,7 @@ public final class HumanoidPoseCapture implements AutoCloseable {
 
     private Matrix4 matrix() {
         this.buffer.clear();
-        GL11.glGetDoublev(GL11.GL_MODELVIEW_MATRIX, this.buffer);
+        GL11.glGetDouble(GL11.GL_MODELVIEW_MATRIX, this.buffer);
         double[] values = new double[16];
         this.buffer.get(values);
         return Matrix4.of(values);

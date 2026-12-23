@@ -44,5 +44,3 @@ replay_*.log
 *.hprof
 *.jfr
 /scripts/model-runtime/node_modules/
-
-/run-server/

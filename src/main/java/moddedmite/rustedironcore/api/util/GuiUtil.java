@@ -1,6 +1,6 @@
 package moddedmite.rustedironcore.api.util;
 
-import org.lwjglx.opengl.Display;
+import org.lwjgl.opengl.Display;
 
 public class GuiUtil {
     public static void setWindowTitle(String title) {

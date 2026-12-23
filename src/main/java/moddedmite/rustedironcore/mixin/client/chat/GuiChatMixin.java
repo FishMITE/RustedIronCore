@@ -19,7 +19,7 @@ import net.minecraft.GuiScreen;
 import net.minecraft.GuiTextField;
 import net.minecraft.Minecraft;
 import net.minecraft.ScaledResolution;
-import org.lwjglx.input.Mouse;
+import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

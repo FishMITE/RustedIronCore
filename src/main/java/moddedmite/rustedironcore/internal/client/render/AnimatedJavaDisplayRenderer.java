@@ -62,7 +62,7 @@ public final class AnimatedJavaDisplayRenderer {
             for (int i = 12; i < 15; i++) matrix[i] /= 16;
             DoubleBuffer buffer = BufferUtils.createDoubleBuffer(16);
             buffer.put(matrix).flip();
-            GL11.glMultMatrixd(buffer);
+            GL11.glMultMatrix(buffer);
             JsonObject data = node.data();
             Vector3 position = node.origin(), pivot = vector(data, "pivotOffset");
             GL11.glTranslated(

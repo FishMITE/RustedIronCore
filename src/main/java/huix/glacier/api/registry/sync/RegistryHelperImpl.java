@@ -28,6 +28,7 @@ import huix.glacier.api.registry.sync.compat.SimpleRegistryCompat;
 import huix.glacier.api.registry.sync.remappers.RegistryRemapper;
 import huix.glacier.util.Identifier;
 import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.Block;
 import net.minecraft.Item;
 import net.xiaoyu233.fml.FishModLoader;

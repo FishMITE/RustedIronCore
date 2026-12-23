@@ -14,8 +14,7 @@ import net.xiaoyu233.fml.reload.event.RecipeModifyEvent;
 import net.xiaoyu233.fml.reload.event.RecipeRegistryEvent;
 import net.xiaoyu233.fml.reload.event.recipe.RecipeModifier;
 
-import java.util.Collections;
-import java.util.IdentityHashMap;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -26,29 +25,18 @@ public class BootstrapRecipes {
 
     public static void dispatchRicRecipes(CraftingManager manager, CraftingRecipeRegisterEvent event,
                                           List<Consumer<CraftingRecipeRegisterEvent>> listeners) {
-        trackRemovals(manager.getRecipeList(), () -> listeners.forEach(listener -> listener.accept(event)));
+        List<IRecipe> before = new ArrayList<>(manager.getRecipeList());
+        listeners.forEach(listener -> listener.accept(event));
+        before.stream().filter(recipe -> !manager.getRecipeList().contains(recipe)).forEach(BootstrapRecipes::unlinkRecipe);
     }
 
-    public static void trackRemovals(List<IRecipe> recipes, Runnable dispatch) {
-        // Item.recipes stores exact instances. A replacement may compare equal to the original.
-        Set<IRecipe> removed = Collections.newSetFromMap(new IdentityHashMap<>());
-        removed.addAll(recipes);
-        dispatch.run();
-        for (IRecipe recipe : recipes) removed.remove(recipe);
-        removed.forEach(BootstrapRecipes::unlinkRecipe);
-    }
-
-    public static void addRicRecipes(CraftingManager manager, CraftingRecipeRegisterEvent event) {
+    public static void applyRicRecipes(CraftingManager manager, CraftingRecipeRegisterEvent event) {
         for (CraftingRecipeRegisterEvent.RecipeArgs args : event.getShaped()) {
             args.modifyShapedRecipe(manager.addRecipe(args.result, args.include_in_lowest_crafting_difficulty_determination, args.inputs));
         }
         for (CraftingRecipeRegisterEvent.RecipeArgs args : event.getShapeless()) {
             args.modifyShapelessRecipe(manager.addShapelessRecipe(args.result, args.include_in_lowest_crafting_difficulty_determination, args.inputs));
         }
-    }
-
-    public static void applyRicRecipes(CraftingManager manager, CraftingRecipeRegisterEvent event) {
-        addRicRecipes(manager, event);
         finish(manager);
     }
 
@@ -67,7 +55,6 @@ public class BootstrapRecipes {
     }
 
     public static void applyModifiers(CraftingManager manager, RecipeModifyEvent event) {
-        if (event.getModifiers().isEmpty()) return;
         Set<RecipeModifier> replacements = new LinkedHashSet<>();
         List<IRecipe> recipes = manager.getRecipeList();
         for (Iterator<IRecipe> iterator = recipes.iterator(); iterator.hasNext();) {
